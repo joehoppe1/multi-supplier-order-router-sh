@@ -2,7 +2,14 @@
 
 > Part 1 of 4 implementation plans for the Multi-Supplier Order Router.
 > Target repo root: `D:\GitHub\[redacted]\multi-supplier-order-router`. Final location of this folder: `<repo-root>/specs/`.
-> Stack: Node + Express.
+> Stack: Node 24 + Express + Jest + npm.
+
+
+## Approach
+
+1. Create a unit test that fails
+1. Create the minimal amount of code required for the test to pass
+1. Keep code that improves readability. Remove Remove unnecessary code
 
 ## Goal
 
@@ -29,6 +36,7 @@ caching beyond the in-memory load (none in spec).
 1. **Misspelled header.** The supplier name column is `suplier_name` (note the missing `p`), not
    `supplier_name`. Do **not** hardcode the misspelling — read whichever of `supplier_name` /
    `suplier_name` is present so the loader survives the column being corrected later.
+   A code comment will also highlight th misspelling.
 2. **`service_zips` has two formats.** Either an explicit comma-separated list
    (`"11410, 11419, 11438"`) or a range (`"00100-99999"`). A range must be interpreted as an
    inclusive numeric ZIP range; `00100-99999` is effectively national.
