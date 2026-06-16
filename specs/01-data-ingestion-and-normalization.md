@@ -71,6 +71,9 @@ caching beyond the in-memory load (none in spec).
 `servesZip` parses ZIPs as integers for range comparison and falls back to exact string membership
 for explicit lists. Decide and document handling of malformed ZIPs in source data (log + skip).
 
+ZIPs shorter than 5 digits are logged as a warning and left-padded with zeros to a length of 5
+before any comparison or storage.
+
 ## Validation / robustness
 
 - If a CSV file is missing or unreadable at boot, fail fast with a clear startup error.

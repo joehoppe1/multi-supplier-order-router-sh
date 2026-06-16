@@ -32,13 +32,24 @@ function readCsv(file: string): Record<string, string>[] {
   return parse(text, { columns: true, skip_empty_lines: true });
 }
 
+function padZip(zip: string): string {
+  if (zip.length < 5) {
+    console.warn(`ZIP "${zip}" has fewer than 5 digits; padding with leading zeros.`);
+    return zip.padStart(5, '0');
+  }
+  return zip;
+}
+
 function makeServesZip(serviceZips: string): (zip: string) => boolean {
   if (serviceZips.includes('-')) {
-    const [lo, hi] = serviceZips.split('-').map(Number);
-    return (zip) => Number(zip) >= lo && Number(zip) <= hi;
+    const [lo, hi] = serviceZips.split('-').map((z) => Number(padZip(z.trim())));
+    return (zip) => {
+      const n = Number(padZip(zip));
+      return n >= lo && n <= hi;
+    };
   }
-  const zips = serviceZips.split(',').map((z) => z.trim());
-  return (zip) => zips.includes(zip);
+  const zips = serviceZips.split(',').map((z) => padZip(z.trim()));
+  return (zip) => zips.includes(padZip(zip));
 }
 
 export function loadData(): {
