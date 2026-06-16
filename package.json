@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "sample": "node dist/sample.js",
     "test": "jest"
   },
   "jest": {
