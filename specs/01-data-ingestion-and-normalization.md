@@ -4,7 +4,6 @@
 > Target repo root: `D:\GitHub\[redacted]\multi-supplier-order-router`. Final location of this folder: `<repo-root>/specs/`.
 > Stack: Node 24 + TypeScript + Express + Jest (ts-jest) + npm.
 
-
 ## Approach
 
 1. Create a unit test that fails
