@@ -13,9 +13,6 @@
 - Three similar lines are better than a premature abstraction.
 - No feature flags, backwards-compat shims, or "just in case" validation.
 
-## Design Decisions
+## Specs
 
-- Design decisions should enable an MVP to be implemented
-- If a larger question is unanswered, add a comment to the code that this is being deferred
-Throw an uncaught exception, so that larger decisions are not overlooked
-- If the user makes a decision that contradicts this, ask them for confirmation because it goes against the spirit of the project
+- Whenever a spec states "code comment required", add the point to the readme file in addition to the comment.
