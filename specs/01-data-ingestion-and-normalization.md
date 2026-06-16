@@ -2,7 +2,7 @@
 
 > Part 1 of 4 implementation plans for the Multi-Supplier Order Router.
 > Target repo root: `D:\GitHub\[redacted]\multi-supplier-order-router`. Final location of this folder: `<repo-root>/specs/`.
-> Stack: Node 24 + Express + Jest + npm.
+> Stack: Node 24 + TypeScript + Express + Jest (ts-jest) + npm.
 
 
 ## Approach
