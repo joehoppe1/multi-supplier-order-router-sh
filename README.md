@@ -34,15 +34,14 @@ curl -X POST http://localhost:3000/api/route \
 
 ## Implementation Process
 
-1. Create implementation plan
-1. When the requirements are unclear, make decisions to get to an MVP.
+See [AI_PROMPTS.md](AI_PROMPTS.md).
 
 ## Configuration
 
 The service reads two environment variables at boot (defaults documented here):
 
 - `PORT` — HTTP port to listen on. Default: `3000`.
-- `RATING_SIMILARITY_THRESHOLD` — two ratings within this many points are "similar," so a local supplier wins the tiebreak over a mail-order one. Default: `1`.
+- `RATING_SIMILARITY_THRESHOLD` — two ratings within this many points are "similar," so a local supplier wins the tiebreak over a mail-order one. Default: `1`. Need to discuss with stakeholders.
 
 ## Deferred Questions
 
@@ -53,9 +52,6 @@ The service reads two environment variables at boot (defaults documented here):
 - How unrated suppliers are handled may unfairly favor or disfavor new suppliers; the assumed value must be revisited with stakeholders. To unblock for now, setting UNRATED_ASSUMED_SCORE = 5
 - The `priority` and `notes` fields present on the sample orders are not utilized by the router. Discuss with stakeholders whether they should be (e.g. should a `rush` priority change routing behavior).
 
-## Future State
+## Out of Scope
 
-1. Implement an LLM
-1. Set configureable confidence thresholds
-1. If the order processing confidence level exceeds the threshold, process the order
-1. Else, send for further review
+I considered it out of scope to leverage an LLM in take home project.
