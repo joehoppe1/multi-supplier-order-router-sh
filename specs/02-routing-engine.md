@@ -1,7 +1,7 @@
 # Plan 02 — Routing Engine
 
 > Part 2 of 4 implementation plans for the Multi-Supplier Order Router.
-> Stack: Node + Express. Depends on Plan 01 (normalized data).
+> Stack: Node + TypeScript + Express. Depends on Plan 01 (normalized data).
 
 ## Goal
 
@@ -9,7 +9,7 @@ A **pure function** that takes a normalized order, the supplier list, and the pr
 returns a routing decision. No Express, no file I/O, no globals — this is what makes the routing
 logic unit-testable in isolation and is the highest-value part of the exercise.
 
-```
+```typescript
 route(order, { suppliers, productsByCode, config }) -> RoutingDecision
 ```
 
@@ -32,7 +32,8 @@ An item maps to a category via the product lookup. A supplier is **eligible** fo
 - the supplier handles the item's (normalized) category, **AND**
 - geographic/mail rule passes:
   - `mail_order === false` → supplier must `servesZip(customer_zip)`.
-  - `mail_order === true` → see the mail-order-scope open question below.
+  - `mail_order === true` → eligible = `servesZip(customer_zip)` **OR** `canMail` (see the resolved
+    mail-order-scope decision below).
 
 If **any** item has zero eligible suppliers, the order is infeasible (see "All-or-nothing").
 
@@ -57,28 +58,34 @@ This naturally minimizes supplier count first, then quality, then locality — m
   shipments may force a much lower-rated supplier."
 - **"Ratings are similar" threshold → configurable via env variable** (e.g.
   `RATING_SIMILARITY_THRESHOLD`, default to a documented value). Two ratings within the threshold are
-  "similar," and local wins the tiebreak. Unrated participation in this comparison depends on the
-  unrated decision below.
+  "similar," and local wins the tiebreak. Unrated suppliers participate using their assumed score of
+  `5` (see the unrated decision below).
 - **Final deterministic tiebreaker → input/file order.** When feasibility, shipment count, rating,
   and locality are all equal, keep the order suppliers appear in the source CSV. **Code comment
   (open question):** this needs to be addressed for the next iteration (file order is incidental).
 - **Quantity → pass-through only.** `quantity` is echoed on each routed item; no stock/capacity is
   modeled (no capacity data exists in the inputs). **Log a warning** when routing so it is visible,
   and document that capacity must be addressed in a future iteration.
+- **Mail-order scope (`mail_order === true`) → national + local (decided).** Eligible = supplier
+  `servesZip(customer_zip)` **OR** `canMail`. Label each routed item `local` if the chosen supplier
+  serves the ZIP, else `mail`. Chosen because it is the only reading under which priority 4 (prefer
+  local over mail when ratings are similar) is implementable, and it matches the `local`/`mail`
+  labeling. **Code comment required at the eligibility site:** document *both* interpretations so the
+  alternative stays visible for stakeholder discussion —
+  - *National only* — eligible = `canMail` suppliers only; everything labeled `mail`; local-only
+    suppliers (serve the ZIP but `canMail === false`) are dropped.
+  - *National + local* (**implemented**) — eligible = `servesZip` OR `canMail`; label `local` when the
+    supplier serves the ZIP, else `mail`.
 
 ## Open questions captured here
 
-- **Mail-order scope (`mail_order === true`) → document + defer.** Two readings exist:
-  *National only* (eligible = `can_mail` suppliers; everything labeled `mail`; local-only suppliers
-  dropped) vs *National + local* (eligible = serves-ZIP OR `can_mail`; label `local` if it serves the
-  ZIP else `mail`). Implement **one** as the interim behavior, add a code comment flagging it as an
-  open question, and apply the standard 5-hour fallback note. `fulfillment_mode` labeling follows
-  whichever reading is chosen.
-- **Unrated suppliers (`"no ratings yet"`) → throw an uncaught error.** If the algorithm would
-  select an unrated supplier, throw, with a code comment that this must be discussed. **Documented
-  fallback:** if no response within 5 hours, treat unrated as `5` in the next iteration. (Note: this
-  means any sample order whose only option is an unrated supplier will error until resolved — Plan 04
-  must surface this clearly so it reads as intentional.)
+- **Unrated suppliers (`"no ratings yet"`) → assume a score of `5` and log a warning.** Treat an
+  unrated supplier as rating `5` for all scoring/tiebreak comparisons, and **log a warning** whenever
+  an unrated supplier is considered so the assumption is visible. Add a code comment that **this must
+  be discussed with stakeholders: how unrated suppliers are handled may unfairly favor or disfavor new
+  suppliers** (excluding them protects customers from unknown quality but penalizing them does the
+  reverse; assuming a mid score is a neutral placeholder). This keeps every sample order producing a
+  routing decision rather than erroring; the assumed value must be revisited once stakeholders respond.
 
 ## Output shape (per spec)
 
@@ -108,6 +115,6 @@ Infeasible case is owned by Plan 03 (validation) and the "All-or-nothing" rule:
 
 - Pure `route()` function with no I/O dependencies.
 - Unit tests: single-supplier consolidation; forced two-supplier split; rating tiebreak; local-vs-mail
-  tiebreak at/above threshold; infeasible item → all-or-nothing; unrated-supplier path throws.
-- All three `sample_orders.json` orders produce deterministic, explainable output (subject to the
-  unrated-error caveat).
+  tiebreak at/above threshold; infeasible item → all-or-nothing; unrated supplier scored as `5` with a
+  logged warning.
+- All three `sample_orders.json` orders produce deterministic, explainable output.
