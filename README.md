@@ -4,6 +4,13 @@
 1. When the requirements are unclear, make decisions to get to an MVP.
 1. For larger decisions, throw an uncaught exception. In the real world, I would seek out stakeholders to get clarity. If clarity could not be reached within a reasonable timeframe, I may make an interim decision to unblock the project. Document the interim decision on the User Story or elsewhere as a work item that needs to be addressed in a future iteration.
 
+## Configuration
+
+The service reads two environment variables at boot (defaults documented here):
+
+- `PORT` — HTTP port to listen on. Default: `3000`.
+- `RATING_SIMILARITY_THRESHOLD` — two ratings within this many points are "similar," so a local supplier wins the tiebreak over a mail-order one. Default: `1`.
+
 ## Deferred Questions
 
 - Exact category-matching rules (fuzzy/synonym matching) need to be clarified for the next iteration. Implemented lowercase and trim to unblock the current iteration

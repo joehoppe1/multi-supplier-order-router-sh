@@ -36,9 +36,11 @@ caching beyond the in-memory load (none in spec).
    `supplier_name`. Do **not** hardcode the misspelling — read whichever of `supplier_name` /
    `suplier_name` is present so the loader survives the column being corrected later.
    A code comment will also highlight th misspelling.
-2. **`service_zips` has two formats.** Either an explicit comma-separated list
-   (`"11410, 11419, 11438"`) or a range (`"00100-99999"`). A range must be interpreted as an
-   inclusive numeric ZIP range; `00100-99999` is effectively national.
+2. **`service_zips` is a comma-separated list of tokens, each a single ZIP or a range.** Tokens mix
+   freely within one field — e.g. `"11410, 11419"` (explicit), `"00100-99999"` (single range),
+   `"2164-2213, 2143-2193, 2154-2171"` (multiple ranges), or `"10059-10103, 90117, 10229"` (ranges +
+   explicit ZIPs). ~15% of suppliers use the mixed/multi-range form. Parse **each token
+   independently**; a range is an inclusive numeric ZIP range, `00100-99999` is effectively national.
 3. **`customer_satisfaction_score` may be `"no ratings yet"`** instead of a 1–10 number. Parse the
    numeric case to a number; represent the unrated case explicitly (e.g. `rating: null`). See the
    open question below — the routing engine, not the loader, decides what to *do* with an unrated
@@ -82,14 +84,14 @@ before any comparison or storage.
 ## Open questions captured here
 
 - **Unrated suppliers (`"no ratings yet"`).** The loader only records `rating: null`. Per the
-  decision record, the routing engine **throws an uncaught error** when an unrated supplier would be
-  selected, with a code comment that this must be discussed. **Documented fallback:** if no response
-  within 5 hours, rank unrated suppliers as `5` in the next iteration. (Implemented in Plan 02, noted
-  here because it originates in this data field.)
+  decision record, the routing engine **scores an unrated supplier as `5` and logs a warning** so the
+  order still routes, with a code comment that this assumption must be discussed with stakeholders.
+  (Implemented in Plan 02, noted here because it originates in this data field.)
 
 ## Definition of done
 
 - Both files load at startup into the structures above.
 - A unit test loads the real provided CSVs and asserts: known misspelled-header name resolves, a
-  range supplier and a list supplier each answer `servesZip` correctly, an unrated supplier yields
+  range supplier, a list supplier, and a multi-range / range-plus-explicit supplier each answer
+  `servesZip` correctly, an unrated supplier yields
   `rating: null`, and a product code resolves to its normalized category.

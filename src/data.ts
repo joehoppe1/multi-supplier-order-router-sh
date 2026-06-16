@@ -41,15 +41,18 @@ function padZip(zip: string): string {
 }
 
 function makeServesZip(serviceZips: string): (zip: string) => boolean {
-  if (serviceZips.includes('-')) {
-    const [lo, hi] = serviceZips.split('-').map((z) => Number(padZip(z.trim())));
-    return (zip) => {
-      const n = Number(padZip(zip));
-      return n >= lo && n <= hi;
-    };
-  }
-  const zips = serviceZips.split(',').map((z) => padZip(z.trim()));
-  return (zip) => zips.includes(padZip(zip));
+  // service_zips is a comma-separated list of tokens; each token is either a single
+  // ZIP or a "lo-hi" range. Parse each token independently so mixed and multi-range
+  // fields (e.g. "2164-2213, 2143-2193, 90117") are handled, not just a lone range/list.
+  const tokens = serviceZips.split(',').map((t) => t.trim());
+  const ranges = tokens.map((t) => {
+    const [lo, hi] = t.split('-').map((z) => Number(padZip(z.trim())));
+    return hi === undefined ? { lo, hi: lo } : { lo, hi };
+  });
+  return (zip) => {
+    const n = Number(padZip(zip));
+    return ranges.some((r) => n >= r.lo && n <= r.hi);
+  };
 }
 
 export function loadData(): {

@@ -20,6 +20,20 @@ test('a list supplier answers servesZip correctly', () => {
   expect(byId('SUP-001').servesZip('11420')).toBe(false);
 });
 
+test('a multi-range supplier answers servesZip across every range', () => {
+  // SUP-016 serves "2164-2213, 2143-2193, 2154-2171" (padded to 0216x/0214x/0215x)
+  expect(byId('SUP-016').servesZip('02200')).toBe(true); // in 02164-02213
+  expect(byId('SUP-016').servesZip('02145')).toBe(true); // in 02143-02193
+  expect(byId('SUP-016').servesZip('02250')).toBe(false); // outside all ranges
+});
+
+test('a range-plus-explicit supplier answers servesZip for both forms', () => {
+  // SUP-0121 serves "10059-10103, 90117, 60699, 10229"
+  expect(byId('SUP-0121').servesZip('10080')).toBe(true); // in 10059-10103
+  expect(byId('SUP-0121').servesZip('90117')).toBe(true); // explicit
+  expect(byId('SUP-0121').servesZip('10104')).toBe(false); // just past the range, not explicit
+});
+
 test('an unrated supplier yields rating null, a rated one a number', () => {
   expect(byId('SUP-003').rating).toBeNull();
   expect(byId('SUP-001').rating).toBe(7);
